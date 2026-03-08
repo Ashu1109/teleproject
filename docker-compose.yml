@@ -1,0 +1,51 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: calldesk-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: calldesk
+      POSTGRES_PASSWORD: calldesk_dev
+      POSTGRES_DB: calldesk
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U calldesk"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  bot:
+    build: .
+    container_name: calldesk-bot
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://calldesk:calldesk_dev@db:5432/calldesk
+    volumes:
+      - audio_temp:/app/data/audio_temp
+
+  dashboard:
+    build: .
+    container_name: calldesk-dashboard
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://calldesk:calldesk_dev@db:5432/calldesk
+    ports:
+      - "8501:8501"
+    command: ["streamlit", "run", "src/calldesk/dashboard/app.py", "--server.address", "0.0.0.0"]
+
+volumes:
+  pgdata:
+  audio_temp:

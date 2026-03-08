@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "calldesk"
+version = "1.0.0"
+description = "Telegram bot that transcribes call recordings and extracts actionable tasks"
+requires-python = ">=3.9"
+dependencies = [
+    "python-telegram-bot[ext]~=21.0",
+    "openai~=1.0",
+    "psycopg2-binary~=2.9",
+    "streamlit~=1.40",
+    "rapidfuzz~=3.0",
+    "pydantic~=2.0",
+    "pydantic-settings~=2.0",
+    "python-dotenv~=1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest~=8.0",
+    "pytest-asyncio~=0.24",
+    "pytest-cov~=6.0",
+    "ruff~=0.8",
+    "mypy~=1.13",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+
+[tool.coverage.run]
+source = ["src/calldesk"]
+
+[tool.coverage.report]
+fail_under = 80
